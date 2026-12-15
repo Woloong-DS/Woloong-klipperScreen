@@ -1,21 +1,20 @@
 --- a/ks_includes/KlippyGtk.py
 +++ b/ks_includes/KlippyGtk.py
-@@ -63,6 +63,12 @@
+@@ -84,6 +84,11 @@
          elif self.font_size_type == "small":
-             self.font_size = self.font_size * 0.91
-             self.bsidescale = .55
+             self.font_size *= 0.91
+             self.bsidescale = 0.55
 +        # Woloong: 小屏（高度 <700px）自动缩小字号，避免主菜单底部按钮被挤出
 +        if self.height < 700:
 +            self.font_size = self.font_size * 0.85
 +            self.img_scale = self.font_size * 2
 +            self.bsidescale = min(self.bsidescale, .6)
-+
+ 
          self.img_width = self.font_size * 3
          self.img_height = self.font_size * 3
-         self.titlebar_height = self.font_size * 2
-@@ -115,12 +121,40 @@
+@@ -133,12 +138,40 @@
          for key in self.color_list:
-             self.color_list[key]['state'] = 0
+             self.color_list[key]["state"] = 0
  
 -    def Image(self, image_name=None, width=None, height=None):
 +    def Image(self, image_name=None, width=None, height=None, color=None):
@@ -53,18 +52,26 @@
 +            return pixbuf
 +
      def update_themedir(self, theme):
-         self.themedir = os.path.join(pathlib.Path(__file__).parent.resolve().parent, "styles", theme, "images")
+         self.themedir = os.path.join(
+             pathlib.Path(__file__).parent.resolve().parent, "styles", theme, "images"
+@@ -232,15 +265,7 @@
  
-@@ -163,7 +197,7 @@
-         stream.close_async(2)
-         return pixbuf
+         self._executor.submit(_load)
  
--    def Button(self, image_name=None, label=None, style=None, scale=None, position=Gtk.PositionType.TOP, lines=2):
+-    def Button(
+-        self,
+-        image_name=None,
+-        label=None,
+-        style=None,
+-        scale=None,
+-        position=Gtk.PositionType.TOP,
+-        lines=2,
+-    ):
 +    def Button(self, image_name=None, label=None, style=None, scale=None, position=Gtk.PositionType.TOP, lines=2, color=None):
          if self.font_size_type == "max" and label is not None:
              image_name = None
          b = Gtk.Button(hexpand=True, vexpand=True, image_position=position, always_show_image=True)
-@@ -178,7 +212,7 @@
+@@ -257,7 +282,7 @@
              if label is None:
                  scale = scale * 1.4
              width = height = self.img_scale * scale

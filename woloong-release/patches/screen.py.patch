@@ -1,6 +1,6 @@
 --- a/screen.py
 +++ b/screen.py
-@@ -158,6 +158,8 @@
+@@ -156,6 +156,8 @@
          self.load_base_styles()
          self.set_icon_from_file(os.path.join(klipperscreendir, "styles", "icon.svg"))
          self.base_panel = BasePanel(self)
@@ -9,13 +9,3 @@
          self.change_theme(self.theme)
          self.overlay = Gtk.Overlay()
          self.add(self.overlay)
-@@ -739,7 +741,8 @@
- 
-     def websocket_connected(self):
-         logging.debug("### websocket_connected")
--        self._ws.klippy.identify_client(functions.get_software_version(), self._ws.api_key)
-+        if self._ws.api_key:
-+            self._ws.klippy.identify_client(functions.get_software_version(), self._ws.api_key)
-         self.reinit_count = 0
-         self.connecting = False
-         self.connected_printer = self.connecting_to_printer
