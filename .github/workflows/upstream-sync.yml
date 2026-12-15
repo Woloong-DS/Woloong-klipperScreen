@@ -87,7 +87,7 @@ jobs:
         run: |
           set -uo pipefail
           REF='${{ inputs.upstream_ref }}'; [ -n "$REF" ] || REF='${{ steps.audit.outputs.latest }}'
-          TAG='${{ inputs.next_tag }}';  [ -n "$TAG" ] || TAG="$REF"
+          TAG='${{ inputs.next_tag }}'; if [ -z "$TAG" ]; then TAG="woloong-${REF}-1-$(date -u +%Y%m%d)"; fi
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "重叠加目标：上游 $REF → 我们的 tag $TAG"
@@ -133,7 +133,7 @@ jobs:
           set -euo pipefail
           TAG='${{ steps.restack.outputs.tag }}'
           PREFIX='${{ steps.package.outputs.prefix }}'
-          NOTES=$(printf '对应上游发布：KlipperScreen %s\n\n本资产 = 上游 %s + Woloong 定制（重叠加后门禁通过）。\n' "$TAG" "$TAG")
+          NOTES=$(printf '对应上游发布：KlipperScreen %s\n\n本资产 = 上游 %s + Woloong 定制（重叠加后门禁通过）。\n' "${{ steps.restack.outputs.ref }}" "${{ steps.restack.outputs.ref }}")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/${PREFIX}.tar.gz" "dist/${PREFIX}.zip" "dist/SHA256SUMS.txt" --clobber
           else

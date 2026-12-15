@@ -72,8 +72,46 @@ if [ "$DRIFT" != "" ]; then
   echo ""
   echo "⚠ 基线漂移：以下受控文件的上游版本与我们的补丁基线不同"
   for d in $DRIFT; do echo "    - $d"; done
-  echo "  处理方式（人工）：用新上游文件更新 $MAN/baseline/<path>，重新生成补丁（tools/make-patch.sh），并在本仓库提交后再重跑本工具。"
-  [ "$DRY" -eq 1 ] || die "检测到基线漂移，已停止（未改动任何内容）"
+  if [ "$DRY" -eq 1 ]; then
+      echo "--dry-run：仅报告，不尝试合并"
+      exit 0
+  fi
+  MERGE_TMP="$(mktemp -d)"
+  MERGE_OK=""
+  CONFLICTS=""
+  info "尝试三方合并受控文件"
+  for d in $DRIFT; do
+      if ! git cat-file -e "$UP_SHA:$d" 2>/dev/null; then
+          info "  ✗ 上游文件缺失: $d"; CONFLICTS="$CONFLICTS $d"; continue
+      fi
+      mkdir -p "$MERGE_TMP/new" "$MERGE_TMP/cur" "$MERGE_TMP/base"
+      git show "$UP_SHA:$d" > "$MERGE_TMP/new/$d"
+      cp -p "$MAN/baseline/$d" "$MERGE_TMP/base/$d"
+      cp -p "$d" "$MERGE_TMP/cur/$d"
+      if git merge-file -p "$MERGE_TMP/cur/$d" "$MERGE_TMP/base/$d" "$MERGE_TMP/new/$d" > "$MERGE_TMP/merged" 2>/dev/null; then
+          rm -rf "$MERGE_TMP/ok/$d"; mkdir -p "$(dirname "$MERGE_TMP/ok/$d")"
+          cp "$MERGE_TMP/merged" "$MERGE_TMP/ok/$d"
+          MERGE_OK="$MERGE_OK $d"
+          info "  ✓ 自动三方合并: $d"
+      else
+          CONFLICTS="$CONFLICTS $d"
+          info "  ✗ 真实冲突: $d"
+      fi
+  done
+  if [ -n "$CONFLICTS" ]; then
+      echo ""
+      echo "⚠ 真实冲突（需要人工）："
+      for d in $CONFLICTS; do echo "    - $d"; done
+      echo "  冲突现场保留在 $MERGE_TMP（手工解决后重跑）"
+      die "存在无法自动合并的受控文件"
+  fi
+  for d in $MERGE_OK; do
+      cp "$MERGE_TMP/ok/$d" "$d"
+      cp "$MERGE_TMP/new/$d" "$MAN/baseline/$d"
+  done
+  info "自动更新基线并重新生成补丁"
+  bash "$MAN/tools/make-patch.sh" >/dev/null || die "补丁 regenerate 失败"
+  rm -rf "$MERGE_TMP"
 fi
 
 [ "$DRY" -eq 1 ] && { echo ""; echo "--dry-run：以上为检查结果，未改动任何内容。"; exit 0; }
