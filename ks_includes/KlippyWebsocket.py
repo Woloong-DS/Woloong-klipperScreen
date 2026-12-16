@@ -58,6 +58,7 @@ class KlippyWebsocket(threading.Thread):
         self.closing = False
         self.host = host
         self.port = port
+        self.api_key = api_key
         self.path = f"/{path}" if path else ""
         self.ssl = int(self.port) in {443, 7130} if ssl is None else bool(ssl)
 

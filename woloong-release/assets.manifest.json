@@ -396,8 +396,8 @@
     },
     {
       "path": "ks_includes/KlippyWebsocket.py",
-      "sha256": "1b4a89bc530105f6eed697ab57f45f977cee5184a2e32b0e3ee93317c9e9a65b",
-      "bytes": 5880
+      "sha256": "a8f807d0f14df4bc7e54a140d48e24cd3db7be3b18fcdc7312b217c53fb8c6d4",
+      "bytes": 5911
     },
     {
       "path": "panels/AFC.py",

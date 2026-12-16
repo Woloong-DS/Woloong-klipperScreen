@@ -1,6 +1,14 @@
 --- a/ks_includes/KlippyWebsocket.py
 +++ b/ks_includes/KlippyWebsocket.py
-@@ -81,7 +81,7 @@
+@@ -58,6 +58,7 @@
+         self.closing = False
+         self.host = host
+         self.port = port
++        self.api_key = api_key
+         self.path = f"/{path}" if path else ""
+         self.ssl = int(self.port) in {443, 7130} if ssl is None else bool(ssl)
+ 
+@@ -81,7 +82,7 @@
          self.connecting = True
          logging.debug("Attempting to connect")
  
