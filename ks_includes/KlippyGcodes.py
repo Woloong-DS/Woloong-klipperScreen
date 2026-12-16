@@ -10,6 +10,8 @@ class KlippyGcodes:
 
     @staticmethod
     def set_ext_temp(temp, tool=0):
+        if tool is None:
+            return f"M104 S{temp}"
         return f"M104 T{tool} S{temp}"
 
     @staticmethod
@@ -44,6 +46,6 @@ class KlippyGcodes:
     def set_led_color(led, color):
         return (
             f'SET_LED LED="{led}" '
-            f'RED={color[0]} GREEN={color[1]} BLUE={color[2]} WHITE={color[3]} '
-            f'SYNC=0 TRANSMIT=1'
+            f"RED={color[0]} GREEN={color[1]} BLUE={color[2]} WHITE={color[3]} "
+            f"SYNC=0 TRANSMIT=1"
         )

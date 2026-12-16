@@ -73,7 +73,7 @@ moonraker_port: 7125
 # Most installs will not need this.
 # moonraker_path: printer1
 # Moonraker API key if this host is not connecting from a trusted client IP
-# moonraker_api_key: False
+# moonraker_api_key: your-moonraker-api-key
 
 # Define the z_babystep intervals in a CSV list. Currently only 2 are supported, the last value is default
 # z_babystep_values: 0.01, 0.05
@@ -93,10 +93,6 @@ moonraker_port: 7125
 # The style of the user defined items in the titlebar
 # Can be 'full' indicating that the full name is shown, 'short' for the first letter, or None (default) for no name
 # titlebar_name_type: None
-
-# Low limit for remaining spool weight in the title bar, in grams.
-# When the active spool drops below this value, the spool icon and weight turn red.
-# spool_low_limit: 20
 
 # Z probe calibrate position
 # By default it tries to guess the correct location
@@ -126,6 +122,21 @@ moonraker_port: 7125
 
 # Camera needs to be configured in moonraker:
 # https://moonraker.readthedocs.io/en/latest/configuration/#webcam
+
+# Low limit for remaining spool weight in the title bar, in grams.
+# When the active spool drops below this value, the spool icon and weight turn red.
+# Note: if you want a global option use the [spoolman] section
+# spool_low_limit: 20
+```
+
+## Spoolman Options
+```ini
+[spoolman]
+# Low limit for remaining spool weight in the title bar, in grams.
+# When the active spool drops below this value, the spool icon and weight turn red.
+# spool_low_limit: 20
+# Time in seconds between Spoolman syncs.
+# sync_rate: 20
 ```
 
 ## Preheat Options

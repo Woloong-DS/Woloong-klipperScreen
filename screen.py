@@ -156,8 +156,6 @@ class KlipperScreen(Gtk.ApplicationWindow):
         self.load_base_styles()
         self.set_icon_from_file(os.path.join(klipperscreendir, "styles", "icon.svg"))
         self.base_panel = BasePanel(self)
-        # Woloong: 底部安全边距，避免按钮边框/时间刻度贴边被面板裁掉
-        self.base_panel.content.set_margin_bottom(10)
         self.change_theme(self.theme)
         self.overlay = Gtk.Overlay()
         self.add(self.overlay)
@@ -844,8 +842,7 @@ class KlipperScreen(Gtk.ApplicationWindow):
 
     def socket_connected(self):
         self.printer_initializing(_("Moonraker Connected"))
-        if self.moonraker_api_key:
-            self._ws.api.identify_client(functions.get_software_version(), self.moonraker_api_key)
+        self._ws.api.identify_client(functions.get_software_version(), self.moonraker_api_key)
         self.state.reinit_count = 0
         self.state.klippy_retry_count = 0
         self.last_error = ""

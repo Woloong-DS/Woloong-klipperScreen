@@ -501,11 +501,8 @@ class Panel(ScreenPanel):
         )
 
     def _load_spools_cb(self, spools):
-        if spools is None:
-            self._screen.show_popup_message(_("Error trying to fetch spools"))
-            return
         if not spools:
-            # Woloong: 空列表是合法状态，不是错误
+            self._screen.show_popup_message(_("Error trying to fetch spools"))
             return
         self._model.clear()
         self._materials.clear()
