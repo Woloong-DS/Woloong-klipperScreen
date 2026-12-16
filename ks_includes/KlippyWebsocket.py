@@ -81,7 +81,7 @@ class KlippyWebsocket(threading.Thread):
         self.connecting = True
         logging.debug("Attempting to connect")
 
-        self.ws_url = f"{self.ws_proto}://{self._url}/websocket"
+        self.ws_url = f"{self.ws_proto}://{self._url}/websocket" + (f"?token={self.api_key}" if self.api_key else "")
         self.ws = websocket.WebSocketApp(
             self.ws_url,
             header=["User-Agent: KlipperScreen"],

@@ -1,0 +1,8 @@
+--- a/config/defaults.conf
++++ b/config/defaults.conf
+@@ -25,3 +25,5 @@
+ [include print_menu.conf]
+ 
+ [include move_menu.conf]
++
++[include AFC_menu.conf]

@@ -1,0 +1,16 @@
+--- a/panels/spoolman.py
++++ b/panels/spoolman.py
+@@ -501,9 +501,12 @@
+         )
+ 
+     def _load_spools_cb(self, spools):
+-        if not spools:
++        if spools is None:
+             self._screen.show_popup_message(_("Error trying to fetch spools"))
+             return
++        if not spools:
++            # Woloong: 空列表是合法状态，不是错误
++            return
+         self._model.clear()
+         self._materials.clear()
+         materials = []
