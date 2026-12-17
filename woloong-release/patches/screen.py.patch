@@ -1,6 +1,19 @@
 --- a/screen.py
 +++ b/screen.py
-@@ -156,6 +156,8 @@
+@@ -57,7 +57,11 @@
+ 
+ 
+ class KlipperScreen(Gtk.ApplicationWindow):
+-    MAX_RETRIES = 4
++    # Moonraker restarts after component installs can take longer than the
++    # upstream 4 attempts x 4s (~16s). Keep reconnecting for up to 2 minutes
++    # so KlipperScreen recovers without a manual restart.
++    MAX_RETRIES = 30
++    CONNECT_RETRY_DELAY_SECONDS = 4
+ 
+     def __init__(self, args):
+         try:
+@@ -156,6 +160,8 @@
          self.load_base_styles()
          self.set_icon_from_file(os.path.join(klipperscreendir, "styles", "icon.svg"))
          self.base_panel = BasePanel(self)
@@ -9,7 +22,7 @@
          self.change_theme(self.theme)
          self.overlay = Gtk.Overlay()
          self.add(self.overlay)
-@@ -842,7 +844,8 @@
+@@ -842,7 +848,8 @@
  
      def socket_connected(self):
          self.printer_initializing(_("Moonraker Connected"))
@@ -19,3 +32,12 @@
          self.state.reinit_count = 0
          self.state.klippy_retry_count = 0
          self.last_error = ""
+@@ -1232,7 +1239,7 @@
+             action()
+         else:
+             logging.info("Retry: waiting before %s", info)
+-            GLib.timeout_add_seconds(4, action)
++            GLib.timeout_add_seconds(self.CONNECT_RETRY_DELAY_SECONDS, action)
+ 
+     def connect_to_moonraker(self):
+         if self._ws.closing:

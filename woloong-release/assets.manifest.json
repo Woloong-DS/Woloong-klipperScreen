@@ -416,8 +416,8 @@
     },
     {
       "path": "screen.py",
-      "sha256": "6d154ca35d2a74ffc7465820cd88cbbe2ffe8b0b2078fff857aaec59c3a72677",
-      "bytes": 65456
+      "sha256": "08fb6d0e210a5bb5f4cca441c227bf5d1e9e59ca1da8d7d86ca94bff2a632130",
+      "bytes": 65734
     },
     {
       "path": "scripts/KlipperScreen.service",

@@ -57,7 +57,11 @@ class AppState:
 
 
 class KlipperScreen(Gtk.ApplicationWindow):
-    MAX_RETRIES = 4
+    # Moonraker restarts after component installs can take longer than the
+    # upstream 4 attempts x 4s (~16s). Keep reconnecting for up to 2 minutes
+    # so KlipperScreen recovers without a manual restart.
+    MAX_RETRIES = 30
+    CONNECT_RETRY_DELAY_SECONDS = 4
 
     def __init__(self, args):
         try:
@@ -1235,7 +1239,7 @@ class KlipperScreen(Gtk.ApplicationWindow):
             action()
         else:
             logging.info("Retry: waiting before %s", info)
-            GLib.timeout_add_seconds(4, action)
+            GLib.timeout_add_seconds(self.CONNECT_RETRY_DELAY_SECONDS, action)
 
     def connect_to_moonraker(self):
         if self._ws.closing:
