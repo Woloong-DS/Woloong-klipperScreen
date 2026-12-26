@@ -45,6 +45,14 @@ warn()  { printf '[woloong-afc] WARN: %s\n' "$*" >&2; }
 error() { printf '[woloong-afc] ERROR: %s\n' "$*" >&2; }
 die()   { printf '[woloong-afc] FAIL: %s\n' "$*" >&2; exit 1; }
 
+# 2026-12-26 首屏优化：内容相同时不重复写SD卡（此前每启动 cp 32个extras约10.1s，推迟了KSC）。
+sync_if_changed() {
+  local src="$1" dst="$2"
+  cmp -s "$src" "$dst" && return 0
+  cp -f "$src" "$dst" || die "cp failed: $src -> $dst"
+  cmp -s "$src" "$dst" || die "post-copy verify failed: $dst"
+}
+
 # Klipper 实体仓库：Woloong 镜像为 ~/woloong-klipper（~/klipper 只是兼容软链）。
 # 必须在真实仓库上写 .git/info/exclude，避免 AFC extras 被判 dirty。
 KLIPPER_DIR=""
@@ -368,8 +376,7 @@ for f in "${AFC_SRC}"/extras/*.py; do
     continue
   fi
   dst="${EXTRAS}/${b}"
-  cp -f "$f" "$dst" || die "cp failed: $f -> $dst"
-  cmp -s "$f" "$dst" || die "post-copy verify failed: $dst"
+  sync_if_changed "$f" "$dst"
   n_extras=$((n_extras + 1))
 done
 (( n_extras > 0 )) || die "no AFC klippy extras (*.py) in ${AFC_SRC}/extras"
@@ -382,8 +389,7 @@ n_cfg=0
 for f in "${AFC_SRC}"/config/AFC*.cfg; do
   [ -f "$f" ] || continue
   b="$(basename "$f")"
-  cp -f "$f" "${CFG}/AFC/${b}" || die "cp failed: $f -> ${CFG}/AFC/${b}"
-  cmp -s "$f" "${CFG}/AFC/${b}" || die "post-copy verify failed: ${CFG}/AFC/${b}"
+  sync_if_changed "$f" "${CFG}/AFC/${b}"
   n_cfg=$((n_cfg + 1))
 done
 (( n_cfg > 0 )) || die "no AFC config (AFC*.cfg) in ${AFC_SRC}/config"
@@ -392,8 +398,7 @@ n_macro=0
 for f in "${AFC_SRC}"/config/macros/*.cfg; do
   [ -f "$f" ] || continue
   b="$(basename "$f")"
-  cp -f "$f" "${CFG}/AFC/macros/${b}" || die "cp failed: $f -> ${CFG}/AFC/macros/${b}"
-  cmp -s "$f" "${CFG}/AFC/macros/${b}" || die "post-copy verify failed: ${CFG}/AFC/macros/${b}"
+  sync_if_changed "$f" "${CFG}/AFC/macros/${b}"
   n_macro=$((n_macro + 1))
 done
 (( n_macro > 0 )) || die "no AFC macros (macros/*.cfg) in ${AFC_SRC}/config"
